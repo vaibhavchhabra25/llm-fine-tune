@@ -47,11 +47,23 @@ selling point for legal/procurement teams who can't send contracts to a third-pa
 
 5. **Compare.** accuracy/F1 (fine-tuned vs. baseline), cost per 1k clauses,
    latency per clause. Held-out test set is never touched until this step.
+   See [results/comparison.md](results/comparison.md) and [WRITEUP.md](WRITEUP.md).
+
+6. **`notebooks/serve_demo.py`** (run in Kaggle or Colab — GPU)
+   Loads the fine-tuned adapter, wraps it in a tiny FastAPI `/classify`
+   endpoint, and exposes it via a Cloudflare quick tunnel for the life of
+   the notebook session. Prints a public `https://*.trycloudflare.com` URL.
+
+7. **`scripts/classify_clause.py`** (run locally — light: `requests`)
+   `python scripts/classify_clause.py --url <tunnel URL> --clause "..."` —
+   calls the live demo and prints the predicted category. Only works while
+   the Kaggle session from step 6 is still running; this is a session-lived
+   demo, not a persistent deployment.
 
 ## Setup
 
 Local (`pip install -r requirements-local.txt`):
-- `datasets`, `pandas`, `scikit-learn`, `huggingface_hub`, `openai`, `python-dotenv`
+- `datasets`, `pandas`, `scikit-learn`, `huggingface_hub`, `openai`, `python-dotenv`, `requests`
 
 Kaggle/Colab (`pip install -r requirements-colab.txt`, run inside the notebook):
 - `unsloth`, `torch`, `transformers`, `trl`, `peft`, `bitsandbytes`, `accelerate`, `datasets`
@@ -65,11 +77,13 @@ Env vars (`.env` locally, Colab/Kaggle secrets in the cloud — never commit):
 ```
 model-fine-tuner/
   scripts/
-    prepare_data.py      # local
-    run_baseline.py       # local
+    prepare_data.py        # local
+    run_baseline.py        # local
+    classify_clause.py     # local — calls the live demo
   notebooks/
-    train_qlora.py        # paste into Kaggle/Colab
+    train_qlora.py         # paste into Kaggle/Colab
     eval_finetuned.py      # paste into Kaggle/Colab
+    serve_demo.py           # paste into Kaggle/Colab
   data/                   # gitignored — tiny JSONL only ever lives here transiently
   results/                # baseline_report.json, finetuned_report.json, comparison.md
 ```
