@@ -1,0 +1,6 @@
+datasets
+pandas
+scikit-learn
+huggingface_hub
+openai
+python-dotenv

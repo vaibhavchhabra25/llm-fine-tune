@@ -1,0 +1,11 @@
+unsloth
+torch
+transformers
+trl
+peft
+bitsandbytes
+accelerate
+datasets
+huggingface_hub
+scikit-learn
+pandas

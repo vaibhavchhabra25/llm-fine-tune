@@ -1,0 +1,8 @@
+{
+  "model": "vaibhavchhabra/qwen2.5-7b-cuad-lora",
+  "n_test": 303,
+  "accuracy": 0.8052805280528053,
+  "macro_f1": 0.6457401396940556,
+  "avg_latency_sec": 0.6903305864176734,
+  "total_cost_usd": 0.0
+}
