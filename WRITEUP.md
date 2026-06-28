@@ -110,6 +110,13 @@ natively).
 
 5. comparison.md       (local)         Baseline vs. fine-tuned, side by side
    ──────────────────
+
+6. serve_demo.py       (Kaggle GPU)    Load adapter, serve a /classify FastAPI
+   ──────────────────                  endpoint, expose it via a Cloudflare
+                                        quick tunnel for the session
+
+7. classify_clause.py  (local)         Call the live tunnel URL with a clause,
+   ──────────────────                  print back the predicted category
 ```
 
 The local machine (M1 Mac, 8GB RAM, ~3GB free disk) never installs
@@ -134,6 +141,10 @@ data and the adapter between local and cloud steps.
   for the full caveat list.
 - n=303 test set is solid for the headline numbers but noisy for the rarest
   of the 41 individual categories.
+- 7 of the 41 categories still score 0% F1 after fine-tuning — they have real
+  but thin training data (24-103 examples vs. a 187 median) and are likely
+  confused with more frequent sibling categories. Full breakdown in
+  [results/error_analysis.md](results/error_analysis.md).
 
 ## Achievements
 
@@ -148,3 +159,26 @@ data and the adapter between local and cloud steps.
   $0 marginal cost** — with the macro-F1 gain specifically showing
   fine-tuning fixed the baseline's weak spot on rare clause types rather
   than just improving the easy cases.
+- Found that fine-tuning also fixed a failure mode the headline metrics don't
+  capture: the zero-shot baseline sometimes broke the output format entirely
+  (hallucinated invalid category names, or refused to answer at all). The
+  fine-tuned model never did this across the full test set.
+- Shipped a working (session-lived) deployment demo — a real callable API
+  serving the fine-tuned model, not just an offline eval script.
+
+## Next steps / TODO
+
+- [ ] **Retrain with oversampled rare categories**: 7 categories still score
+      0% F1 (see [results/error_analysis.md](results/error_analysis.md)).
+      They have real but thin training data — duplicate/upweight their
+      examples in the train split (not val/test) in `prepare_data.py`,
+      re-push to HF Hub, and re-run `train_qlora.py` + `eval_finetuned.py`
+      to see if it closes the gap without regressing the categories that
+      already do well.
+- [ ] Stronger baseline: re-run the same 303-row test set against a genuine
+      frontier model (free options: Anthropic Console's one-time $5 trial
+      credit, or Google Gemini's free tier) for a tighter "beats prompting"
+      claim than the current 8B Groq baseline.
+- [ ] Risk-tier business layer: map clause types to a risk severity tier —
+      the layer that would make this useful for an actual legal/procurement
+      workflow rather than just a classifier benchmark.
